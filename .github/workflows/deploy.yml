@@ -1,0 +1,27 @@
+name: deploy
+on:
+  push:
+    branches:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    container: alpine:latest
+
+    permissions:
+      id-token: write
+      pages: write
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - run: apk -q update
+
+      - run: apk -q add hypermail
+
+      - run: bzcat space-marine.mbox.bz2 | hypermail -i -p -l space-marine -d _site/space-marine
+
+      - run: bzcat netepic.mbox.bz2 | hypermail -i -p -l netepic -d _site/netepic
